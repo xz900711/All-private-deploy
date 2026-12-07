@@ -14,7 +14,7 @@
           "max-file": "3"
         }
       },
-      "image": "ghcr.io/xz900711/all-private/db:0.3.0-20261207",
+      "image": "ghcr.io/xz900711/all-private/db:1.2.0",
       "environment": {
         "POSTGRES_PASSWORD": "${DB_PASSWORD:?Run install.py init}",
         "TZ": "Asia/Shanghai"
@@ -47,7 +47,7 @@
           "max-file": "3"
         }
       },
-      "image": "ghcr.io/xz900711/all-private/redis:0.3.0-20261207",
+      "image": "ghcr.io/xz900711/all-private/redis:1.2.0",
       "volumes": [
         "redis_data:/data"
       ],
@@ -76,7 +76,7 @@
           "max-file": "3"
         }
       },
-      "image": "ghcr.io/xz900711/all-private/minio:0.3.0-20261207",
+      "image": "ghcr.io/xz900711/all-private/minio:1.2.0",
       "environment": {
         "MINIO_ROOT_USER": "${MINIO_ACCESS_KEY:?Run install.py init}",
         "MINIO_ROOT_PASSWORD": "${MINIO_SECRET_KEY:?Run install.py init}",
@@ -113,7 +113,7 @@
           "max-file": "3"
         }
       },
-      "image": "ghcr.io/xz900711/all-private/nats:0.3.0-20261207",
+      "image": "ghcr.io/xz900711/all-private/nats:1.2.0",
       "volumes": [
         "nats_data:/data"
       ],
@@ -146,7 +146,7 @@
           "max-file": "3"
         }
       },
-      "image": "ghcr.io/xz900711/all-private/wxfinance:0.3.0-20261207",
+      "image": "ghcr.io/xz900711/all-private/wxfinance:1.2.0",
       "environment": {
         "NATS_ADDR": "nats://nats:4222",
         "TZ": "Asia/Shanghai"
@@ -182,7 +182,7 @@
           "max-file": "3"
         }
       },
-      "image": "ghcr.io/xz900711/all-private/httpbatch:0.3.0-20261207",
+      "image": "ghcr.io/xz900711/all-private/httpbatch:1.2.0",
       "environment": {
         "NATS_ADDR": "nats://nats:4222",
         "TZ": "Asia/Shanghai"
@@ -218,7 +218,7 @@
           "max-file": "3"
         }
       },
-      "image": "ghcr.io/xz900711/all-private/main:0.3.1-20261208",
+      "image": "ghcr.io/xz900711/all-private/main:1.2.0",
       "environment": {
         "MODE": "prod",
         "LOG_LEVEL": "${LOG_LEVEL:-info}",

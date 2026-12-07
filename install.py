@@ -16,7 +16,7 @@ ENV = HERE / '.env'
 COMPOSE = HERE / 'compose.yaml'
 SERVICES = ('db', 'redis', 'minio', 'nats', 'wxfinance', 'httpbatch', 'main')
 REGISTRY = 'ghcr.io/xz900711/all-private'
-VERSION = '0.3.0-20261207'
+VERSION = '1.2.0'
 KEYS = ('COMPOSE_PROJECT_NAME', 'PUBLIC_BASE_URL', 'HTTP_BIND', 'HTTP_PORT',
         'DB_PASSWORD', 'MINIO_ACCESS_KEY', 'MINIO_SECRET_KEY', 'LOG_LEVEL')
 
@@ -118,7 +118,7 @@ def compose(values, *args):
 
 def verify_images():
     for service in SERVICES:
-        reference = f'{REGISTRY}/{service}:' + ('0.3.1-20261208' if service == 'main' else VERSION)
+        reference = f'{REGISTRY}/{service}:{VERSION}'
         result = docker('image', 'inspect', reference, '--format', '{{json .}}', capture=True)
         image = json.loads(result.stdout)
         if image.get('Os') != 'linux' or image.get('Architecture') != 'amd64':
