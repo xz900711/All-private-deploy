@@ -1,0 +1,305 @@
+{
+  "name": "${COMPOSE_PROJECT_NAME:-all-private}",
+  "services": {
+    "db": {
+      "platform": "linux/amd64",
+      "restart": "unless-stopped",
+      "networks": [
+        "private"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "image": "ghcr.io/xz900711/all-private/db:0.3.0-20261207",
+      "environment": {
+        "POSTGRES_PASSWORD": "${DB_PASSWORD:?Run install.py init}",
+        "TZ": "Asia/Shanghai"
+      },
+      "volumes": [
+        "pg_data:/var/lib/postgresql/data"
+      ],
+      "shm_size": "256m",
+      "mem_limit": "1g",
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -U postgres -d postgres"
+        ],
+        "interval": "5s",
+        "timeout": "5s",
+        "retries": 30
+      }
+    },
+    "redis": {
+      "platform": "linux/amd64",
+      "restart": "unless-stopped",
+      "networks": [
+        "private"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "image": "ghcr.io/xz900711/all-private/redis:0.3.0-20261207",
+      "volumes": [
+        "redis_data:/data"
+      ],
+      "mem_limit": "192m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "redis-cli",
+          "ping"
+        ],
+        "interval": "5s",
+        "timeout": "3s",
+        "retries": 20
+      }
+    },
+    "minio": {
+      "platform": "linux/amd64",
+      "restart": "unless-stopped",
+      "networks": [
+        "private"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "image": "ghcr.io/xz900711/all-private/minio:0.3.0-20261207",
+      "environment": {
+        "MINIO_ROOT_USER": "${MINIO_ACCESS_KEY:?Run install.py init}",
+        "MINIO_ROOT_PASSWORD": "${MINIO_SECRET_KEY:?Run install.py init}",
+        "TZ": "Asia/Shanghai"
+      },
+      "volumes": [
+        "minio_data:/data"
+      ],
+      "mem_limit": "512m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "--fail",
+          "--silent",
+          "http://127.0.0.1:9000/minio/health/ready"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 30,
+        "start_period": "20s"
+      }
+    },
+    "nats": {
+      "platform": "linux/amd64",
+      "restart": "unless-stopped",
+      "networks": [
+        "private"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "image": "ghcr.io/xz900711/all-private/nats:0.3.0-20261207",
+      "volumes": [
+        "nats_data:/data"
+      ],
+      "mem_limit": "256m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "nats-cli",
+          "--server=nats://127.0.0.1:4222",
+          "--timeout=3s",
+          "server",
+          "check",
+          "connection"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 20
+      }
+    },
+    "wxfinance": {
+      "platform": "linux/amd64",
+      "restart": "unless-stopped",
+      "networks": [
+        "private"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "image": "ghcr.io/xz900711/all-private/wxfinance:0.3.0-20261207",
+      "environment": {
+        "NATS_ADDR": "nats://nats:4222",
+        "TZ": "Asia/Shanghai"
+      },
+      "depends_on": {
+        "nats": {
+          "condition": "service_healthy"
+        }
+      },
+      "mem_limit": "256m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/usr/local/bin/all-private-healthcheck",
+          "wxfinance"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 20,
+        "start_period": "20s"
+      }
+    },
+    "httpbatch": {
+      "platform": "linux/amd64",
+      "restart": "unless-stopped",
+      "networks": [
+        "private"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "image": "ghcr.io/xz900711/all-private/httpbatch:0.3.0-20261207",
+      "environment": {
+        "NATS_ADDR": "nats://nats:4222",
+        "TZ": "Asia/Shanghai"
+      },
+      "depends_on": {
+        "nats": {
+          "condition": "service_healthy"
+        }
+      },
+      "mem_limit": "256m",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/usr/local/bin/all-private-healthcheck",
+          "httpbatch"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 20,
+        "start_period": "20s"
+      }
+    },
+    "main": {
+      "platform": "linux/amd64",
+      "restart": "unless-stopped",
+      "networks": [
+        "private"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "image": "ghcr.io/xz900711/all-private/main:0.3.0-20261207",
+      "environment": {
+        "MODE": "prod",
+        "LOG_LEVEL": "${LOG_LEVEL:-info}",
+        "TZ": "Asia/Shanghai",
+        "DB_HOST": "db",
+        "DB_PORT": "5432",
+        "DB_DATABASE": "postgres",
+        "DB_USERNAME": "postgres",
+        "DB_PASSWORD": "${DB_PASSWORD:?Run install.py init}",
+        "NATS_ADDR": "nats://nats:4222",
+        "NATS_ENDPOINT": "tcp://nats:4222",
+        "REDIS_HOST": "redis",
+        "REDIS_PORT": "6379",
+        "REDIS_PASSWORD": "",
+        "MINIO_ENDPOINT": "http://minio:9000",
+        "MINIO_ACCESS_KEY": "${MINIO_ACCESS_KEY:?Run install.py init}",
+        "MINIO_SECRET_KEY": "${MINIO_SECRET_KEY:?Run install.py init}",
+        "MODULE_HOST": "",
+        "MODULE_MARKET_ENABLED": "false",
+        "DESKTOP_AUTH_CALLBACK_URL": "${PUBLIC_BASE_URL:?Run install.py init}/api/desktop/v1/auth/callback"
+      },
+      "ports": [
+        "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-18082}:8080"
+      ],
+      "volumes": [
+        "runtime_data:/var/www/php/runtime",
+        "modules_data:/var/www/php/modules",
+        "certs_data:/etc/letsencrypt"
+      ],
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy"
+        },
+        "redis": {
+          "condition": "service_healthy"
+        },
+        "minio": {
+          "condition": "service_healthy"
+        },
+        "nats": {
+          "condition": "service_healthy"
+        },
+        "wxfinance": {
+          "condition": "service_healthy"
+        },
+        "httpbatch": {
+          "condition": "service_healthy"
+        }
+      },
+      "mem_limit": "2g",
+      "cpus": 1,
+      "stop_grace_period": "45s",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "--fail",
+          "--silent",
+          "--max-time",
+          "5",
+          "--request",
+          "POST",
+          "http://127.0.0.1:8080/api/corps/init/check"
+        ],
+        "interval": "15s",
+        "timeout": "6s",
+        "retries": 20,
+        "start_period": "120s"
+      }
+    }
+  },
+  "networks": {
+    "private": {}
+  },
+  "volumes": {
+    "pg_data": {},
+    "redis_data": {},
+    "minio_data": {},
+    "nats_data": {},
+    "runtime_data": {},
+    "modules_data": {},
+    "certs_data": {}
+  }
+}

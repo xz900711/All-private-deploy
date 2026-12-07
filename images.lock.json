@@ -1,0 +1,78 @@
+[
+  {
+    "service": "db",
+    "reference": "ghcr.io/xz900711/all-private/db:0.3.0-20261207",
+    "image_id": "sha256:d566c4cf1219b68560c7d5d4cf3fec16bcd61ad2e42e9c45a121bde83e3480cc",
+    "repo_digests": [
+      "all-private/db@sha256:d566c4cf1219b68560c7d5d4cf3fec16bcd61ad2e42e9c45a121bde83e3480cc",
+      "ghcr.io/xz900711/all-private/db@sha256:d566c4cf1219b68560c7d5d4cf3fec16bcd61ad2e42e9c45a121bde83e3480cc"
+    ],
+    "os": "linux",
+    "architecture": "amd64"
+  },
+  {
+    "service": "redis",
+    "reference": "ghcr.io/xz900711/all-private/redis:0.3.0-20261207",
+    "image_id": "sha256:ce1a9901f02fa4a499bb08c2f8889f7e57efd6142088c4c49ecfc6805d5d2e7c",
+    "repo_digests": [
+      "all-private/redis@sha256:ce1a9901f02fa4a499bb08c2f8889f7e57efd6142088c4c49ecfc6805d5d2e7c",
+      "ghcr.io/xz900711/all-private/redis@sha256:ce1a9901f02fa4a499bb08c2f8889f7e57efd6142088c4c49ecfc6805d5d2e7c"
+    ],
+    "os": "linux",
+    "architecture": "amd64"
+  },
+  {
+    "service": "minio",
+    "reference": "ghcr.io/xz900711/all-private/minio:0.3.0-20261207",
+    "image_id": "sha256:8e8db7bfc0af3249ad6d144930779b211fca3d3d94fdfc4870a175ba0b62a2f7",
+    "repo_digests": [
+      "all-private/minio@sha256:8e8db7bfc0af3249ad6d144930779b211fca3d3d94fdfc4870a175ba0b62a2f7",
+      "ghcr.io/xz900711/all-private/minio@sha256:8e8db7bfc0af3249ad6d144930779b211fca3d3d94fdfc4870a175ba0b62a2f7"
+    ],
+    "os": "linux",
+    "architecture": "amd64"
+  },
+  {
+    "service": "nats",
+    "reference": "ghcr.io/xz900711/all-private/nats:0.3.0-20261207",
+    "image_id": "sha256:22cf224aab1d544f0c6678063c82efa4a385c52250b02b828c59d48ac08f4e64",
+    "repo_digests": [
+      "all-private/nats@sha256:22cf224aab1d544f0c6678063c82efa4a385c52250b02b828c59d48ac08f4e64",
+      "ghcr.io/xz900711/all-private/nats@sha256:22cf224aab1d544f0c6678063c82efa4a385c52250b02b828c59d48ac08f4e64"
+    ],
+    "os": "linux",
+    "architecture": "amd64"
+  },
+  {
+    "service": "httpbatch",
+    "reference": "ghcr.io/xz900711/all-private/httpbatch:0.3.0-20261207",
+    "image_id": "sha256:12253814511258a18298e9cb18ef374a40015a1705f008b2b34a09c9dcd47e0b",
+    "repo_digests": [
+      "all-private/httpbatch@sha256:12253814511258a18298e9cb18ef374a40015a1705f008b2b34a09c9dcd47e0b",
+      "ghcr.io/xz900711/all-private/httpbatch@sha256:12253814511258a18298e9cb18ef374a40015a1705f008b2b34a09c9dcd47e0b"
+    ],
+    "os": "linux",
+    "architecture": "amd64"
+  },
+  {
+    "service": "wxfinance",
+    "reference": "ghcr.io/xz900711/all-private/wxfinance:0.3.0-20261207",
+    "image_id": "sha256:f50e255c0d3092ff986ba648e6e68d20ed5ba4062e610d84c7d28dd7f840197b",
+    "repo_digests": [
+      "all-private/wxfinance@sha256:f50e255c0d3092ff986ba648e6e68d20ed5ba4062e610d84c7d28dd7f840197b",
+      "ghcr.io/xz900711/all-private/wxfinance@sha256:f50e255c0d3092ff986ba648e6e68d20ed5ba4062e610d84c7d28dd7f840197b"
+    ],
+    "os": "linux",
+    "architecture": "amd64"
+  },
+  {
+    "service": "main",
+    "reference": "ghcr.io/xz900711/all-private/main:0.3.0-20261207",
+    "image_id": "sha256:fdc94440e1283f8c666f447b762cadfe7b5926edb11d9897f05943052ca03ef7",
+    "repo_digests": [
+      "ghcr.io/xz900711/all-private/main@sha256:fdc94440e1283f8c666f447b762cadfe7b5926edb11d9897f05943052ca03ef7"
+    ],
+    "os": "linux",
+    "architecture": "amd64"
+  }
+]

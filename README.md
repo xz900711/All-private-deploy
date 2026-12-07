@@ -1,0 +1,65 @@
+# All-private Docker 在线安装
+
+公开部署仓库，仅提供安装入口、Compose和文档。业务源码在私有仓库维护；应用运行镜像公开，可匿名拉取。固定版本：`0.3.0-20261207`，平台：Linux amd64。
+
+## 一条 Docker 命令自动部署（推荐）
+
+先启动Docker Engine；Windows使用Docker Desktop的Linux容器。无需下载本仓库、无需Python、无需docker login。
+
+```bash
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-auto-config:/state ghcr.io/xz900711/all-private/main:installer-0.3.0-20261207
+```
+
+命令会：拉取安装器→生成随机配置→拉取七个服务镜像→创建容器及数据卷→启动并等待健康。完成后打开 **http://localhost:18082/**，填写自己的企业参数完成初始化。安装器退出后业务容器继续运行。
+
+**权限说明：**安装器挂载Docker socket，具有管理此Docker引擎容器的权限；仅运行你信任的安装器版本。命令不挂载客户主机源码或根目录，不读取旧客户卷。`all-private-auto-config`保存本次随机密码，请保留并备份。公开镜像不含真实企业Secret、客户数据库或原服务器令牌。
+
+### 自定义域名/端口/项目
+
+服务器HTTPS需自行配置域名证书及反向代理。单条命令示例（替换域名）：
+
+```bash
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-customer1-config:/state -e PROJECT_NAME=all-private-customer1 -e HTTP_PORT=18082 -e PUBLIC_BASE_URL=https://app.example.com ghcr.io/xz900711/all-private/main:installer-0.3.0-20261207
+```
+
+默认HTTP只绑定127.0.0.1，由反向代理访问。如果要直接HTTP对外，可额外设`-e HTTP_BIND=0.0.0.0`，PUBLIC_BASE_URL填实际服务器IP和端口，并在云安全组/防火墙放行；生产企业扫码建议使用HTTPS域名。
+
+同一配置卷再次运行会保留原配置，不通过环境变量偷偷更换密码。并行新客户需不同PROJECT_NAME、配置卷和端口；如已有项目数据但找不到配置卷，安装器停止，避免用新密码连接旧数据库。不要删除配置卷或业务数据卷来解决启动问题。
+
+## 手动分步部署
+
+```bash
+git clone https://github.com/xz900711/All-private-deploy.git
+cd All-private-deploy
+python3 install.py init --public-url http://localhost:18082 --port 18082
+python3 install.py up
+python3 install.py status
+```
+
+Windows用python替代python3。也可在生成.env后直接使用：
+
+```bash
+docker compose --env-file .env -f compose.yaml up -d --pull always --wait --wait-timeout 300
+```
+
+## 检查及日常管理
+
+```bash
+docker ps --filter label=com.docker.compose.project=all-private-auto
+```
+
+七个服务main/db/redis/minio/nats/httpbatch/wxfinance应healthy。`pull`只下载不会启动；安装器和Compose up才负责启动。
+
+数据位于项目named volumes，停止容器不删除数据。升级前备份全部卷及配置；不要`down -v`或`docker volume prune`。官方AI服务授权和企业参数属于每个客户独立配置，不封进公开镜像。
+
+## 验证记录
+
+本地已用空Docker登录配置运行安装器，在隔离项目和28084端口自动创建全部七服务，全部healthy；初始化接口HTTP200、init=false。已有18082项目未受影响。客户网络、域名HTTPS、企业审批及外部服务授权仍需本环境验证。
+
+## 仓库布局
+
+- `installer/`：安装器入口源码及Compose。
+- `compose.yaml`、`install.py`：可选手动部署文件。
+- `images.lock.json`：运行版本镜像ID/摘要记录。
+
+本仓库不包含私有业务源码、数据库或密钥。GitHub分支无法独立设置可见性，因此公开安装仓库与私有源码仓库分开维护。
