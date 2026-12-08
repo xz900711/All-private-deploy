@@ -7,7 +7,7 @@
 先启动Docker Engine；Windows使用Docker Desktop的Linux容器。无需下载本仓库、无需Python、无需docker login。
 
 ```bash
-docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-auto-config:/state ghcr.io/xz900711/all-private/main:installer-1.2.0
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-auto-config:/state ghcr.io/xz900711/all-private/main:installer-1.2.1
 ```
 
 命令会：拉取安装器→生成随机配置→拉取七个服务镜像→创建容器及数据卷→启动并等待健康。完成后打开 **http://localhost:18082/**，填写自己的企业参数完成初始化。安装器退出后业务容器继续运行。
@@ -19,7 +19,7 @@ docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v al
 服务器HTTPS需自行配置域名证书及反向代理。单条命令示例（替换域名）：
 
 ```bash
-docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-customer1-config:/state -e PROJECT_NAME=all-private-customer1 -e HTTP_PORT=18082 -e PUBLIC_BASE_URL=https://app.example.com ghcr.io/xz900711/all-private/main:installer-1.2.0
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-customer1-config:/state -e PROJECT_NAME=all-private-customer1 -e HTTP_PORT=18082 -e PUBLIC_BASE_URL=https://app.example.com ghcr.io/xz900711/all-private/main:installer-1.2.1
 ```
 
 默认HTTP只绑定127.0.0.1，由反向代理访问。如果要直接HTTP对外，可额外设`-e HTTP_BIND=0.0.0.0`，PUBLIC_BASE_URL填实际服务器IP和端口，并在云安全组/防火墙放行；生产企业扫码建议使用HTTPS域名。
@@ -63,3 +63,13 @@ docker ps --filter label=com.docker.compose.project=all-private-auto
 - `images.lock.json`：运行版本镜像ID/摘要记录。
 
 本仓库不包含私有业务源码、数据库或密钥。GitHub分支无法独立设置可见性，因此公开安装仓库与私有源码仓库分开维护。
+
+
+## 1.2.1 修复发行
+
+服务端主应用1.2.1，基础服务仍1.2.0。修复匹配素材字段、上下文双向及媒体pending保护。
+
+- 服务端配套包：https://github.com/xz900711/All-private-deploy/releases/tag/v1.2.1
+- 客户端预发布：https://github.com/xz900711/All-private-deploy/releases/tag/client-v1.2.1
+
+客户端UIA/图片预览尚待实机验证，预发布不等于稳定发送验收。服务端新装和已有客户主容器更新已验证；升级前仍须备份配置和全部卷。当前主机约3秒操作节奏不含控件探测和归档延迟。

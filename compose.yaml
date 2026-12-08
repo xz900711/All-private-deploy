@@ -218,7 +218,7 @@
           "max-file": "3"
         }
       },
-      "image": "ghcr.io/xz900711/all-private/main:1.2.0",
+      "image": "ghcr.io/xz900711/all-private/main:1.2.1",
       "environment": {
         "MODE": "prod",
         "LOG_LEVEL": "${LOG_LEVEL:-info}",
