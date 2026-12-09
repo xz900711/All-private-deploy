@@ -118,7 +118,7 @@ def compose(values, *args):
 
 def verify_images():
     for service in SERVICES:
-        reference = f'{REGISTRY}/{service}:' + ('1.2.2' if service == 'main' else VERSION)
+        reference = f'{REGISTRY}/{service}:' + ('1.2.4' if service == 'main' else VERSION)
         result = docker('image', 'inspect', reference, '--format', '{{json .}}', capture=True)
         image = json.loads(result.stdout)
         if image.get('Os') != 'linux' or image.get('Architecture') != 'amd64':
