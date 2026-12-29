@@ -14,9 +14,8 @@ from urllib.parse import urlsplit
 HERE = Path(__file__).resolve().parent
 ENV = HERE / '.env'
 COMPOSE = HERE / 'compose.yaml'
-SERVICES = ('db', 'redis', 'minio', 'nats', 'wxfinance', 'httpbatch', 'main')
-REGISTRY = 'ghcr.io/xz900711/all-private'
-VERSION = '1.2.0'
+MONITOR = {'WECOM_MONITOR_ENABLED': '0', 'WECOM_MONITOR_BRIDGE_SECRET': '',
+           'WECOM_MONITOR_UPSTREAM_URL': '', 'WECOM_MONITOR_SOURCE_ID': ''}
 KEYS = ('COMPOSE_PROJECT_NAME', 'PUBLIC_BASE_URL', 'HTTP_BIND', 'HTTP_PORT',
         'DB_PASSWORD', 'MINIO_ACCESS_KEY', 'MINIO_SECRET_KEY', 'LOG_LEVEL')
 
@@ -67,6 +66,7 @@ def init(args):
     values = dict(zip(KEYS, (args.project, args.public_url, args.bind,
                             str(args.port), secrets.token_hex(24),
                             'private' + secrets.token_hex(6), secrets.token_hex(24), 'info')))
+    values.update(MONITOR)
     try:
         fd = os.open(ENV, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError:
@@ -86,7 +86,7 @@ def configuration():
         if not line or line.startswith('#'):
             continue
         key, separator, value = line.partition('=')
-        if not separator or key not in KEYS or key in values:
+        if not separator or (key not in KEYS and key not in MONITOR) or key in values:
             raise ValueError('Invalid .env structure; use the generated KEY=value format')
         values[key] = value
     if any(not values.get(key) for key in KEYS):
@@ -99,7 +99,7 @@ def configuration():
     if any(not re.fullmatch(r'[A-Za-z0-9_-]+', values[key])
            for key in ('DB_PASSWORD', 'MINIO_ACCESS_KEY', 'MINIO_SECRET_KEY', 'LOG_LEVEL')):
         raise ValueError('Credential and log settings must use unquoted letters, digits, underscores or hyphens')
-    return values
+    return {**MONITOR, **values}
 
 
 def docker(*args, values=None, capture=False):
@@ -117,14 +117,25 @@ def compose(values, *args):
 
 
 def verify_images():
-    for service in SERVICES:
-        reference = f'{REGISTRY}/{service}:' + ('1.2.4' if service == 'main' else VERSION)
+    services = json.loads(COMPOSE.read_text(encoding='utf-8'))['services']
+    references = {service['image'] for service in services.values()}
+    lock = json.loads((HERE / 'images.lock.json').read_text(encoding='utf-8'))
+    by_reference = {row['reference']: row for row in lock}
+    if len(services) != 8 or len(references) != 7 or references != set(by_reference):
+        raise ValueError('Expected eight services with seven image references matching images.lock.json')
+    for reference in sorted(references):
+        row = by_reference[reference]
         result = docker('image', 'inspect', reference, '--format', '{{json .}}', capture=True)
         image = json.loads(result.stdout)
         if image.get('Os') != 'linux' or image.get('Architecture') != 'amd64':
             raise ValueError(f'Image platform mismatch: {reference}; expected linux/amd64')
+        # Docker may use the manifest, index or config digest as the local image ID.
+        expected = {row['image_id'], row['manifest_digest']}
+        expected.update(digest.rsplit('@', 1)[-1] for digest in row['repo_digests'])
+        if image.get('Id') not in expected and not set(row['repo_digests']).intersection(image.get('RepoDigests') or []):
+            raise ValueError(f'Image digest mismatch: {reference}')
         print(f'OK linux/amd64 {reference}')
-    print('All seven local images verified; public delivery requires no Docker login.')
+    print('Verified seven images for eight services.')
 
 
 def main(argv=None):

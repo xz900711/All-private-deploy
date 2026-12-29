@@ -218,7 +218,7 @@
           "max-file": "3"
         }
       },
-      "image": "ghcr.io/xz900711/all-private/main:1.2.4",
+      "image": "ghcr.io/xz900711/all-private/main:1.3.2",
       "environment": {
         "MODE": "prod",
         "LOG_LEVEL": "${LOG_LEVEL:-info}",
@@ -239,7 +239,11 @@
         "MODULE_HOST": "",
         "MODULE_MARKET_ENABLED": "false",
         "DESKTOP_AUTH_CALLBACK_URL": "${PUBLIC_BASE_URL:?Run install.py init}/api/desktop/v1/auth/callback",
-        "DESKTOP_PREVIEW_CACHE": "/var/lib/desktop-preview"
+        "DESKTOP_PREVIEW_CACHE": "/var/lib/desktop-preview",
+        "WECOM_MONITOR_ENABLED": "${WECOM_MONITOR_ENABLED:-0}",
+        "WECOM_MONITOR_BRIDGE_SECRET": "${WECOM_MONITOR_BRIDGE_SECRET:-}",
+        "WECOM_MONITOR_UPSTREAM_URL": "${WECOM_MONITOR_UPSTREAM_URL:-}",
+        "WECOM_MONITOR_SOURCE_ID": "${WECOM_MONITOR_SOURCE_ID:-}"
       },
       "ports": [
         "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-18082}:8080"
@@ -292,7 +296,7 @@
       }
     },
     "preview-worker": {
-      "image": "ghcr.io/xz900711/all-private/main:1.2.4",
+      "image": "ghcr.io/xz900711/all-private/main:1.3.2",
       "platform": "linux/amd64",
       "entrypoint": [
         "/usr/local/bin/all-private-preview-entrypoint"

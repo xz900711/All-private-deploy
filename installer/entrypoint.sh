@@ -19,7 +19,6 @@ url="${url%/}"
 # explicit error, never an automatic takeover that could collide with an upgrade.
 mkdir /state/.install-lock 2>/dev/null || { echo 'Installation already running or stale lock exists.' >&2;exit 2; }
 trap 'rmdir /state/.install-lock 2>/dev/null || true' EXIT INT TERM
-cp /opt/all-private/compose.yaml /state/compose.yaml
 if [ ! -f /state/.env ]; then
   if docker volume inspect "${project}_pg_data" >/dev/null 2>&1 || docker ps -aq --filter "label=com.docker.compose.project=$project" | grep -q .; then
     echo 'Existing project data found without installer configuration. Stop and use its original credentials; choose a different PROJECT_NAME for a fresh installation.' >&2
@@ -29,8 +28,10 @@ if [ ! -f /state/.env ]; then
   {
     printf 'COMPOSE_PROJECT_NAME=%s\nPUBLIC_BASE_URL=%s\nHTTP_BIND=%s\nHTTP_PORT=%s\n' "$project" "$url" "$bind" "$port"
     printf 'DB_PASSWORD=%s\nMINIO_ACCESS_KEY=private%s\nMINIO_SECRET_KEY=%s\nLOG_LEVEL=info\n' "$(hex 24)" "$(hex 6)" "$(hex 24)"
-  } > /state/.env
-  chmod 600 /state/.env
+    printf 'WECOM_MONITOR_ENABLED=0\nWECOM_MONITOR_BRIDGE_SECRET=\nWECOM_MONITOR_UPSTREAM_URL=\nWECOM_MONITOR_SOURCE_ID=\n'
+  } > /state/.env.new
+  chmod 600 /state/.env.new
+  mv /state/.env.new /state/.env
   echo 'Created isolated configuration with fresh random credentials.'
 else
   stored_project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' /state/.env)
@@ -38,12 +39,22 @@ else
   echo 'Existing credentials and deployment settings retained.'
 fi
 # Do not let caller environment override the persistent, installation-owned settings.
-while IFS='=' read -r key value; do
-  case "$key" in COMPOSE_PROJECT_NAME|PUBLIC_BASE_URL|HTTP_BIND|HTTP_PORT|DB_PASSWORD|MINIO_ACCESS_KEY|MINIO_SECRET_KEY|LOG_LEVEL) export "$key=$value";; *) echo 'Unexpected configuration key' >&2;exit 2;; esac
+unset WECOM_MONITOR_ENABLED WECOM_MONITOR_BRIDGE_SECRET WECOM_MONITOR_UPSTREAM_URL WECOM_MONITOR_SOURCE_ID
+while IFS='=' read -r key value || [ -n "$key" ]; do
+  case "$key" in
+    ''|'#'*) continue;;
+    COMPOSE_PROJECT_NAME|PUBLIC_BASE_URL|HTTP_BIND|HTTP_PORT|DB_PASSWORD|MINIO_ACCESS_KEY|MINIO_SECRET_KEY|LOG_LEVEL|WECOM_MONITOR_ENABLED|WECOM_MONITOR_BRIDGE_SECRET|WECOM_MONITOR_UPSTREAM_URL|WECOM_MONITOR_SOURCE_ID) export "$key=$value";;
+    *) echo 'Unexpected configuration key' >&2;exit 2;;
+  esac
 done < /state/.env
+cp /opt/all-private/compose.yaml /state/compose.yaml
 compose(){ docker compose -p "$COMPOSE_PROJECT_NAME" --env-file /state/.env -f /state/compose.yaml "$@"; }
-echo 'Pulling seven public images. No GitHub login is required.'
-compose pull
+if [ "${NO_PULL:-0}" = 1 ]; then
+  echo 'Using seven local images for eight services.'
+else
+  echo 'Pulling seven public images for eight services.'
+  compose pull
+fi
 compose up -d --pull never --wait --wait-timeout 300
 compose ps
 echo "All-private is running: $PUBLIC_BASE_URL"
