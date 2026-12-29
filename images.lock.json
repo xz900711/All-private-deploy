@@ -23,12 +23,12 @@
   },
   {
     "service": "main",
-    "reference": "ghcr.io/xz900711/all-private/main:1.3.2",
-    "image_id": "sha256:7ae868a8cb118fe72ba6eccaa1b1d1682a725074c4e88d7b60ed25f86f0f7334",
+    "reference": "ghcr.io/xz900711/all-private/main:1.3.2-r1",
+    "image_id": "sha256:5cc49add6c0a76f54d4e65bbb2a7ffe0a99da18b389d445a8606122e0ad9b523",
     "repo_digests": [
-      "ghcr.io/xz900711/all-private/main@sha256:3420bbe12b2c0f0a4d0ecde34627666f107a00461c704b9610549e5ded4bde05"
+      "ghcr.io/xz900711/all-private/main@sha256:4ae5efd8af7199b3fbb07f2d0d6dbf499ba3a0751fb95ea2f9114c74454ba1f3"
     ],
-    "manifest_digest": "sha256:3420bbe12b2c0f0a4d0ecde34627666f107a00461c704b9610549e5ded4bde05",
+    "manifest_digest": "sha256:4ae5efd8af7199b3fbb07f2d0d6dbf499ba3a0751fb95ea2f9114c74454ba1f3",
     "os": "linux",
     "architecture": "amd64"
   },

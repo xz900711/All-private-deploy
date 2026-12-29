@@ -1,14 +1,14 @@
-# All-private 1.3.2 部署指南
+# All-private 1.3.2-r1 部署指南
 
 在运行 Linux amd64 容器的 Docker Engine 上部署。Windows 请先将 Docker Desktop 切换到 Linux 容器。新装默认只监听本机，完成后在本机浏览器打开 [初始化页面](http://localhost:18082/)。
 
-本仓库存放安装器、Compose 文件和部署文档。业务模块、客户数据、企业参数和部署密钥由各自环境管理。正式下载请使用 [1.3.2 发布页](https://github.com/xz900711/All-private-deploy/releases/tag/v1.3.2) 并核对发行文件的 SHA-256。
+本仓库存放安装器、Compose 文件和部署文档。业务模块、客户数据、企业参数和部署密钥由各自环境管理。正式下载请使用 [1.3.2-r1 发布页](https://github.com/xz900711/All-private-deploy/releases/tag/v1.3.2-r1) 并核对发行文件的 SHA-256。
 
 | 组件 | 版本与用途 |
 | --- | --- |
-| main、preview-worker | 共享 `ghcr.io/xz900711/all-private/main:1.3.2`，分别提供应用和附件预览服务 |
+| main、preview-worker | 共享 `ghcr.io/xz900711/all-private/main:1.3.2-r1`，分别提供应用和附件预览服务 |
 | db、redis、minio、nats、httpbatch、wxfinance | 保持 `1.2.0`，共六个基础镜像 |
-| 一键安装器 | `ghcr.io/xz900711/all-private/main:installer-1.3.2`，运行完成后退出 |
+| 一键安装器 | `ghcr.io/xz900711/all-private/main:installer-1.3.2-r1`，运行完成后退出 |
 
 八个常驻服务共用七个运行镜像。Windows 客户端单独安装。预览服务使用共享的私有缓存卷，不开放宿主机端口。
 
@@ -17,7 +17,7 @@
 安装器挂载 Docker socket，可管理当前引擎。请仅在信任该安装器的主机运行。默认项目名为 `all-private-auto`，配置卷为 `all-private-auto-config`。
 
 ```bash
-docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-auto-config:/state ghcr.io/xz900711/all-private/main:installer-1.3.2
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-auto-config:/state ghcr.io/xz900711/all-private/main:installer-1.3.2-r1
 ```
 
 初次运行会生成随机凭据、拉取运行镜像、创建数据卷并等待八项健康检查。退出后业务服务继续运行。保留配置卷及项目的全部数据卷。安装器复用已有配置时保留原密码、端口和域名。
@@ -25,7 +25,7 @@ docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v al
 首次部署到域名时，请将示例域名替换为自己的 HTTPS 地址，另行配置证书与反向代理。不同安装实例使用独立的项目名、配置卷和宿主机端口。
 
 ```bash
-docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-site-config:/state -e PROJECT_NAME=all-private-site -e HTTP_PORT=18083 -e PUBLIC_BASE_URL=https://app.example.com ghcr.io/xz900711/all-private/main:installer-1.3.2
+docker run --rm --pull always -v /var/run/docker.sock:/var/run/docker.sock -v all-private-site-config:/state -e PROJECT_NAME=all-private-site -e HTTP_PORT=18083 -e PUBLIC_BASE_URL=https://app.example.com ghcr.io/xz900711/all-private/main:installer-1.3.2-r1
 ```
 
 ## 手动安装和镜像校验
